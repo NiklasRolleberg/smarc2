@@ -146,12 +146,21 @@ if [ "$REALSIM" = "real" ]; then
     echo "Launching hardware drivers in real mode."
 
 else
-    echo "Skipping hardware drivers. Starting ros_tcp_endpoint."
-    UNITY_CMD="ros2 run ros_tcp_endpoint default_server_endpoint --ros-args -p ROS_IP:=0.0.0.0"
-    tmux_make_layout "$SESSION" unity "
-    col(
-        var(UNITY_CMD)
-    )"
+    if [ "$TESTING_MODE" = "False" ]; then
+        echo "Skipping hardware drivers. Starting ros_tcp_endpoint."
+        UNITY_CMD="ros2 run ros_tcp_endpoint default_server_endpoint --ros-args -p ROS_IP:=0.0.0.0"
+        tmux_make_layout "$SESSION" unity "
+        col(
+            var(UNITY_CMD)
+        )"
+    else
+        echo "CI testing mode. Starting fake Lolo"
+        UNITY_CMD="ros2 launch fake_lolo fake_lolo_launch.py robot_name:=$ROBOT_NAME use_sim_time:=$USE_SIM_TIME"
+        tmux_make_layout "$SESSION" unity "
+        col(
+            var(UNITY_CMD)
+        )"
+    fi
 fi
 
 if [ "$REALSIM" = "real" ]; then
